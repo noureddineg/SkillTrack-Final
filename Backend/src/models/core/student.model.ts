@@ -25,7 +25,7 @@ const studentSchema = new Schema<IStudent>(
     filiereId: {
       type: Schema.Types.ObjectId,
       ref: "Filiere",
-      required: true,
+      //required: true,
     },
     niveau: {
       type: String,
@@ -34,7 +34,7 @@ const studentSchema = new Schema<IStudent>(
     },
     promotion: {
       type: Number,
-      required: true,
+      //required: true,
     },
     groupeId: {
       type: String,
@@ -46,12 +46,12 @@ const studentSchema = new Schema<IStudent>(
     },
     inscriptionDate: {
       type: Date,
-      required: true,
+      // required: true,
       default: Date.now,
     },
     expectedGraduation: {
       type: Date,
-      required: true,
+      // required: true,
     },
     preferences: {
       type: Schema.Types.ObjectId,

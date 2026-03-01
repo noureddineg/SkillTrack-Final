@@ -3,36 +3,24 @@ import mongoose, { Schema, Document } from "mongoose";
 import bcrypt from "bcryptjs";
 
 export interface IUser extends Document {
-  id: string;
-  matricule: string;
   email: string;
   passwordHash: string;
   firstName: string;
   lastName: string;
-  phoneNumber: string;
-  avatarUrl: string;
-  bio: string;
-  createdAt: Date;
-  updatedAt: Date;
-  lastLogin: Date;
+  phoneNumber?: string;
+  avatarUrl?: string;
+  bio?: string;
+  lastLogin?: Date;
   isActive: boolean;
   isVerified: boolean;
   role: string;
 
-  // Méthodes
   getFullName(): string;
   validatePassword(password: string): Promise<boolean>;
-  changePassword(oldPassword: string, newPassword: string): Promise<boolean>;
 }
 
 const userSchema = new Schema<IUser>(
   {
-    matricule: {
-      type: String,
-      required: true,
-      unique: true,
-      index: true,
-    },
     email: {
       type: String,
       required: true,
@@ -54,10 +42,7 @@ const userSchema = new Schema<IUser>(
       required: true,
       trim: true,
     },
-    phoneNumber: {
-      type: String,
-      trim: true,
-    },
+    phoneNumber: String,
     avatarUrl: {
       type: String,
       default: "/default-avatar.png",
@@ -66,9 +51,7 @@ const userSchema = new Schema<IUser>(
       type: String,
       maxlength: 500,
     },
-    lastLogin: {
-      type: Date,
-    },
+    lastLogin: Date,
     isActive: {
       type: Boolean,
       default: true,
@@ -79,51 +62,30 @@ const userSchema = new Schema<IUser>(
     },
     role: {
       type: String,
-      required: true,
       enum: ["student", "admin", "alumni", "coordinator"],
+      required: true,
     },
   },
   {
     timestamps: true,
-    discriminatorKey: "role",
     collection: "users",
   },
 );
 
-// Index composés
-userSchema.index({ role: 1, isActive: 1 });
-userSchema.index({ createdAt: -1 });
-
-// Méthodes d'instance
-userSchema.methods.getFullName = function (): string {
+// ================= METHODS =================
+userSchema.methods.getFullName = function () {
   return `${this.firstName} ${this.lastName}`;
 };
 
-userSchema.methods.validatePassword = async function (
-  password: string,
-): Promise<boolean> {
+userSchema.methods.validatePassword = function (password: string) {
   return bcrypt.compare(password, this.passwordHash);
 };
 
-userSchema.methods.changePassword = async function (
-  oldPassword: string,
-  newPassword: string,
-): Promise<boolean> {
-  const isValid = await this.validatePassword(oldPassword);
-  if (!isValid) return false;
-
-  this.passwordHash = await bcrypt.hash(newPassword, 10);
-  await this.save();
-  return true;
-};
-
-// Pré-hook pour le hachage du mot de passe
-userSchema.pre("save", async function (this: IUser) {
+// ================= HOOK =================
+// Hash automatiquement le mot de passe avant save si modifié
+userSchema.pre("save", async function () {
   if (!this.isModified("passwordHash")) return;
-
-  if (this.passwordHash) {
-    this.passwordHash = await bcrypt.hash(this.passwordHash, 10);
-  }
+  this.passwordHash = await bcrypt.hash(this.passwordHash, 10);
 });
 
 export const User = mongoose.model<IUser>("User", userSchema);

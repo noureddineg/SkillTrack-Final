@@ -1,15 +1,14 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI!;
-
 const connectDB = async () => {
-  try {
-    await mongoose.connect(MONGODB_URI);
-    console.log(" MongoDB Atlas connecté");
-  } catch (error) {
-    console.error(" Erreur connexion MongoDB", error);
-    process.exit(1);
+  const uri = process.env.MONGO_URI;
+
+  if (!uri) {
+    throw new Error("MONGO_URI is undefined. Check .env variable name.");
   }
+
+  await mongoose.connect(uri);
+  console.log("MongoDB connecté");
 };
 
 export default connectDB;
